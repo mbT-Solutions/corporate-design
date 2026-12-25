@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""single source of truth: tokens.json -> tokens.css, android/*.kt, readme table.
+"""generate tokens.css, android/*.kt and the readme table from tokens.json and templates/.
 
 usage: python3 generate.py          # write all outputs
-       python3 generate.py --check  # only verify contrast + readme sync
+       python3 generate.py --check  # verify contrast + output sync without writing
 """
 import json
 import re
@@ -442,6 +442,12 @@ def emit_kt_status(data):
     return "\n".join(lines) + "\n"
 
 
+def emit_kt_template(name):
+    source = f"templates/{name}"
+    header = f"// Generated from {source} by generate.py. Do not edit.\n"
+    return header + (ROOT / source).read_text()
+
+
 def readme_table(data):
     usage = data["role_usage"]
     flat = {}
@@ -487,23 +493,98 @@ def readme_table(data):
         return "\n".join(out)
 
     r = []
-    r.append(("`primary` / `on-primary`", pair("primary", "on-primary"), pair_dark("primary", "on-primary"), usage.get("primary / on-primary", "")))
-    r.append(("`primary-container` / `on-`", pair("primary-container", "on-primary-container"), pair_dark("primary-container", "on-primary-container"), usage.get("primary-container / on-", "")))
-    r.append(("`tertiary` / `on-tertiary`", pair("tertiary", "on-tertiary"), pair_dark("tertiary", "on-tertiary"), usage.get("tertiary / on-tertiary", "")))
-    r.append(("`tertiary-container` / `on-`", pair("tertiary-container", "on-tertiary-container"), pair_dark("tertiary-container", "on-tertiary-container"), usage.get("tertiary-container / on-", "")))
-    r.append(("`surface` / `on-surface`", pair("surface", "on-surface"), pair_dark("surface", "on-surface"), usage.get("surface / on-surface", "")))
-    r.append(("`surface-container-highest`", light_cell("surface-container-highest"), dark_cell("surface-container-highest"), usage.get("surface-container-highest", "")))
-    r.append(("`surface-variant` / `on-`", pair("surface-variant", "on-surface-variant"), pair_dark("surface-variant", "on-surface-variant"), usage.get("surface-variant / on-", "")))
-    r.append(("`outline` / `outline-variant`", light_cell("outline") + " / " + light_cell("outline-variant"), dark_cell("outline") + " / " + dark_cell("outline-variant"), usage.get("outline / outline-variant", "")))
-    r.append(("`error` / `on-error`", pair("error", "on-error"), pair_dark("error", "on-error"), usage.get("error / on-error", "")))
-    r.append(("`inverse-surface` / `inverse-on-surface`", pair("inverse-surface", "inverse-on-surface"), pair_dark("inverse-surface", "inverse-on-surface"), usage.get("inverse-surface / inverse-on-surface", "")))
-    r.append(("`inverse-primary`", light_cell("inverse-primary"), dark_cell("inverse-primary"), usage.get("inverse-primary", "")))
+    r.append((
+        "`primary` / `on-primary`",
+        pair("primary", "on-primary"),
+        pair_dark("primary", "on-primary"),
+        usage.get("primary / on-primary", ""),
+    ))
+    r.append((
+        "`primary-container` / `on-`",
+        pair("primary-container", "on-primary-container"),
+        pair_dark("primary-container", "on-primary-container"),
+        usage.get("primary-container / on-", ""),
+    ))
+    r.append((
+        "`tertiary` / `on-tertiary`",
+        pair("tertiary", "on-tertiary"),
+        pair_dark("tertiary", "on-tertiary"),
+        usage.get("tertiary / on-tertiary", ""),
+    ))
+    r.append((
+        "`tertiary-container` / `on-`",
+        pair("tertiary-container", "on-tertiary-container"),
+        pair_dark("tertiary-container", "on-tertiary-container"),
+        usage.get("tertiary-container / on-", ""),
+    ))
+    r.append((
+        "`surface` / `on-surface`",
+        pair("surface", "on-surface"),
+        pair_dark("surface", "on-surface"),
+        usage.get("surface / on-surface", ""),
+    ))
+    r.append((
+        "`surface-container-highest`",
+        light_cell("surface-container-highest"),
+        dark_cell("surface-container-highest"),
+        usage.get("surface-container-highest", ""),
+    ))
+    r.append((
+        "`surface-variant` / `on-`",
+        pair("surface-variant", "on-surface-variant"),
+        pair_dark("surface-variant", "on-surface-variant"),
+        usage.get("surface-variant / on-", ""),
+    ))
+    r.append((
+        "`outline` / `outline-variant`",
+        light_cell("outline") + " / " + light_cell("outline-variant"),
+        dark_cell("outline") + " / " + dark_cell("outline-variant"),
+        usage.get("outline / outline-variant", ""),
+    ))
+    r.append((
+        "`error` / `on-error`",
+        pair("error", "on-error"),
+        pair_dark("error", "on-error"),
+        usage.get("error / on-error", ""),
+    ))
+    r.append((
+        "`inverse-surface` / `inverse-on-surface`",
+        pair("inverse-surface", "inverse-on-surface"),
+        pair_dark("inverse-surface", "inverse-on-surface"),
+        usage.get("inverse-surface / inverse-on-surface", ""),
+    ))
+    r.append((
+        "`inverse-primary`",
+        light_cell("inverse-primary"),
+        dark_cell("inverse-primary"),
+        usage.get("inverse-primary", ""),
+    ))
 
     s = []
-    s.append(("`success` / `on-success`", pair("success", "on-success"), pair_dark("success", "on-success"), usage.get("success / on-success", "")))
-    s.append(("`warning` / `on-warning`", pair("warning", "on-warning"), pair_dark("warning", "on-warning"), usage.get("warning / on-warning", "")))
-    s.append(("`info` / `on-info`", pair("info", "on-info"), pair_dark("info", "on-info"), usage.get("info / on-info", "")))
-    s.append(("`link` / `link-hover`", light_cell("link") + " / " + light_cell("link-hover"), dark_cell("link") + " / " + dark_cell("link-hover"), usage.get("link", "")))
+    s.append((
+        "`success` / `on-success`",
+        pair("success", "on-success"),
+        pair_dark("success", "on-success"),
+        usage.get("success / on-success", ""),
+    ))
+    s.append((
+        "`warning` / `on-warning`",
+        pair("warning", "on-warning"),
+        pair_dark("warning", "on-warning"),
+        usage.get("warning / on-warning", ""),
+    ))
+    s.append((
+        "`info` / `on-info`",
+        pair("info", "on-info"),
+        pair_dark("info", "on-info"),
+        usage.get("info / on-info", ""),
+    ))
+    s.append((
+        "`link` / `link-hover`",
+        light_cell("link") + " / " + light_cell("link-hover"),
+        dark_cell("link") + " / " + dark_cell("link-hover"),
+        usage.get("link", ""),
+    ))
 
     return "\n\n".join([
         "**Material roles** (`--md-sys-color-*`):",
@@ -540,6 +621,8 @@ def main():
         "android/CdType.kt": emit_kt_type(data),
         "android/CdShape.kt": emit_kt_shape(data),
         "android/CdSemantic.kt": emit_kt_status(data),
+        "android/CdTheme.kt": emit_kt_template("CdTheme.kt"),
+        "android/CdActions.kt": emit_kt_template("CdActions.kt"),
     }
     if FAILURES:
         print("CONTRAST FAILURES:", file=sys.stderr)

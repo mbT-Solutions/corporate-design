@@ -1,0 +1,37 @@
+{
+  "name": "@mbt/corporate-design-svelte",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "files": ["build"],
+  "sideEffects": ["**/*.css"],
+  "svelte": "./build/index.js",
+  "types": "./build/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./build/index.d.ts",
+      "svelte": "./build/index.js",
+      "default": "./build/index.js"
+    },
+    "./theme": {
+      "types": "./build/theme.d.ts",
+      "default": "./build/theme.js"
+    },
+    "./tokens.css": "./build/tokens.css"
+  },
+  "scripts": {
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "build": "svelte-package -i src/lib -o build && npm run copy:css",
+    "copy:css": "node -e \"require('node:fs').copyFileSync('../tokens.css', 'build/tokens.css')\"",
+    "test:consumer": "node tests/consumer.mjs"
+  },
+  "peerDependencies": {
+    "svelte": "^5.46.4"
+  },
+  "devDependencies": {
+    "@sveltejs/package": "^3.0.3",
+    "svelte": "^5.46.4",
+    "svelte-check": "^4.8.2",
+    "typescript": "^6.0.3"
+  }
+}

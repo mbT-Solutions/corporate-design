@@ -1,3 +1,4 @@
+// Generated from templates/CdTheme.kt by generate.py. Do not edit.
 package de.madebytimo.corporatedesign
 
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -21,7 +22,8 @@ fun CdTheme(
     content: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(
-        LocalCdSemanticColors provides if (darkTheme) CdSemanticColorsDark else CdSemanticColorsLight,
+        LocalCdSemanticColors provides
+            if (darkTheme) CdSemanticColorsDark else CdSemanticColorsLight,
     ) {
         MaterialTheme(
             colorScheme = if (darkTheme) CdDarkColors else CdLightColors,

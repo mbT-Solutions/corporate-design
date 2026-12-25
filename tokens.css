@@ -74,7 +74,7 @@
 
   /* ---- Material 3 system tokens: LIGHT (:root fallback) ---- */
 
-  /* primary = the brand's black action color (buttons, switches, sliders) */
+  /* primary = secondary button fill, switches and sliders (black / white) */
   --md-sys-color-primary: #0A0A0A;
   --md-sys-color-on-primary: #F1F0EA;   /* 17.3:1 */
   --md-sys-color-primary-container: #383E42;
@@ -84,7 +84,7 @@
   --md-sys-color-primary-fixed-dim: #495055;
   --md-sys-color-on-primary-fixed-variant: #F1F0EA;   /* 7.2:1 */
 
-  /* secondary = muted grey for less prominent actions */
+  /* secondary = muted grey, not the secondary button fill */
   --md-sys-color-secondary: #495055;
   --md-sys-color-on-secondary: #F1F0EA;   /* 7.2:1 */
   --md-sys-color-secondary-container: #E1E3E5;
@@ -94,7 +94,7 @@
   --md-sys-color-secondary-fixed-dim: #C9CDCF;
   --md-sys-color-on-secondary-fixed-variant: #212426;   /* 9.8:1 */
 
-  /* tertiary = the orange cta / accent — use sparingly (see readme) */
+  /* tertiary = orange primary action (at most one per independent task) */
   --md-sys-color-tertiary: #E75B12;
   --md-sys-color-on-tertiary: #0A0A0A;   /* 5.6:1 */
   --md-sys-color-tertiary-container: #F6E9E2;
@@ -104,7 +104,7 @@
   --md-sys-color-tertiary-fixed-dim: #E75B12;
   --md-sys-color-on-tertiary-fixed-variant: #0A0A0A;   /* 5.6:1 */
 
-  /* error — red ramp (light red:600/100, dark red:400/900; on-error red:950, on-error-container red:200) */
+  /* error and container: red 600/100 in light mode, 400/900 in dark mode */
   --md-sys-color-error: #A33030;
   --md-sys-color-on-error: #F1F0EA;   /* 6.1:1 */
   --md-sys-color-error-container: #F6E4E4;
@@ -134,11 +134,11 @@
   --md-sys-color-inverse-on-surface: #F1F0EA;
   --md-sys-color-inverse-primary: #FF8A3D;
 
-  /* misc — surface-tint is deliberately css-off: no tint overlays; compose keeps the library default value for compatibility */
+  /* misc: omit surface-tint in CSS, retain the Compose role for compatibility */
   --md-sys-color-shadow: #0A0A0A;
   --md-sys-color-scrim: #0A0A0A;
 
-  /* status colors — tinted container + dark text on light, solid accent + dark text on dark (readme rule 8); info uses the signal blue (ral 5005); success/warning are hand-tuned green/amber outside the grey/orange/red/blue ramps */
+  /* status colors: green success, amber warning, signal blue info (see rule 8) */
   --cd-success: #256E43;
   --cd-on-success: #F1F0EA;        /* 5.4:1 */
   --cd-success-container: #D9EDE0;
@@ -152,7 +152,7 @@
   --cd-info-container: #E4EFF7;
   --cd-on-info-container: #083754;   /* 10.7:1 */
 
-  /* links — orange-700 on light (6.8:1), orange-400 on dark (7.8:1); hover shifts one ramp step (darker on light, lighter on dark), never ral 2004 */
+  /* links: orange-700 on light, orange-400 on dark. Hover never uses RAL 2004 */
   --cd-link: #954216;
   --cd-link-hover: #723615;
 
@@ -175,7 +175,7 @@
   --md-sys-typescale-label-medium: 500 12px/16px 0.5px var(--cd-font-family);
   --md-sys-typescale-label-small: 500 11px/16px 0.5px var(--cd-font-family);
 
-  /* ---- corner radii in dp/px, m3 scale; full = pill: css 9999px, compose RoundedCornerShape(percent = 50) ---- */
+  /* ---- M3 corner radii in dp/px. Full = pill (CSS 9999px, Compose 50%) ---- */
   --md-sys-shape-corner-none: 0px;
   --md-sys-shape-corner-extra-small: 4px;
   --md-sys-shape-corner-small: 8px;
@@ -207,23 +207,23 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* primary = the brand's black action color (buttons, switches, sliders) */
+  /* primary = secondary button fill, switches and sliders (black / white) */
   --md-sys-color-primary: #F1F0EA;
   --md-sys-color-on-primary: #0A0A0A;   /* 17.3:1 */
   --md-sys-color-primary-container: #2C3032;
 
-  /* secondary = muted grey for less prominent actions */
+  /* secondary = muted grey, not the secondary button fill */
   --md-sys-color-secondary: #A2AAAF;
   --md-sys-color-on-secondary: #131516;   /* 7.8:1 */
   --md-sys-color-secondary-container: #495055;
   --md-sys-color-on-secondary-container: #EFF0F1;   /* 7.2:1 */
 
-  /* tertiary = the orange cta / accent — use sparingly (see readme) */
+  /* tertiary = orange primary action (at most one per independent task) */
   --md-sys-color-tertiary: #FF8A3D;
   --md-sys-color-tertiary-container: #4F2712;
   --md-sys-color-on-tertiary-container: #EBBEA5;   /* 7.6:1 */
 
-  /* error — red ramp (light red:600/100, dark red:400/900; on-error red:950, on-error-container red:200) */
+  /* error and container: red 600/100 in light mode, 400/900 in dark mode */
   --md-sys-color-error: #FF5A5A;
   --md-sys-color-on-error: #2E1414;   /* 5.6:1 */
   --md-sys-color-error-container: #4A1518;
@@ -252,7 +252,7 @@
   --md-sys-color-inverse-on-surface: #212426;
   --md-sys-color-inverse-primary: #E75B12;
 
-  /* status colors — tinted container + dark text on light, solid accent + dark text on dark (readme rule 8); info uses the signal blue (ral 5005); success/warning are hand-tuned green/amber outside the grey/orange/red/blue ramps */
+  /* status colors: green success, amber warning, signal blue info (see rule 8) */
   --cd-success: #5BE38A;
   --cd-on-success: #0F2A19;        /* 9.4:1 */
   --cd-success-container: #0E4A2A;
@@ -266,7 +266,7 @@
   --cd-info-container: #083754;
   --cd-on-info-container: #7DD3FC;   /* 7.5:1 */
 
-  /* links — orange-700 on light (6.8:1), orange-400 on dark (7.8:1); hover shifts one ramp step (darker on light, lighter on dark), never ral 2004 */
+  /* links: orange-700 on light, orange-400 on dark. Hover never uses RAL 2004 */
   --cd-link: #FF8A3D;
   --cd-link-hover: #EBBEA5;
 

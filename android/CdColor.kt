@@ -68,7 +68,7 @@ val CdBlue950 = Color(0xFF092434) // dark mode on-info
 
 // light scheme
 val CdLightColors = lightColorScheme(
-    // primary = the brand's black action color (buttons, switches, sliders)
+    // primary = secondary button fill, switches and sliders (black / white)
     primary = CdRal9005,
     onPrimary = CdRal9016, // 17.3:1
     primaryContainer = CdRal7016,
@@ -77,7 +77,7 @@ val CdLightColors = lightColorScheme(
     onPrimaryFixed = CdRal9016, // 9.5:1
     primaryFixedDim = CdGray700,
     onPrimaryFixedVariant = CdRal9016, // 7.2:1
-    // secondary = muted grey for less prominent actions
+    // secondary = muted grey, not the secondary button fill
     secondary = CdGray700,
     onSecondary = CdRal9016, // 7.2:1
     secondaryContainer = CdGray200,
@@ -86,7 +86,7 @@ val CdLightColors = lightColorScheme(
     onSecondaryFixed = CdGray900, // 12.1:1
     secondaryFixedDim = CdGray300,
     onSecondaryFixedVariant = CdGray900, // 9.8:1
-    // tertiary = the orange cta / accent — use sparingly (see readme)
+    // tertiary = orange primary action (at most one per independent task)
     tertiary = CdRal2004,
     onTertiary = CdRal9005, // 5.6:1
     tertiaryContainer = CdOrange100,
@@ -95,7 +95,7 @@ val CdLightColors = lightColorScheme(
     onTertiaryFixed = CdRal9005, // 8.4:1
     tertiaryFixedDim = CdRal2004,
     onTertiaryFixedVariant = CdRal9005, // 5.6:1
-    // error — red ramp (light red:600/100, dark red:400/900; on-error red:950, on-error-container red:200)
+    // error and container: red 600/100 in light mode, 400/900 in dark mode
     error = CdRed600,
     onError = CdRal9016, // 6.1:1
     errorContainer = CdRed100,
@@ -121,7 +121,7 @@ val CdLightColors = lightColorScheme(
     inverseSurface = CdGray900,
     inverseOnSurface = CdRal9016,
     inversePrimary = CdOrange400,
-    // misc — surface-tint is deliberately css-off: no tint overlays; compose keeps the library default value for compatibility
+    // misc: omit surface-tint in CSS, retain the Compose role for compatibility
     scrim = CdRal9005,
     surfaceTint = CdRal9005,
 )
@@ -129,7 +129,7 @@ val CdLightColors = lightColorScheme(
 // dark scheme
 // fixed roles repeat the light values: compose has no css cascade
 val CdDarkColors = darkColorScheme(
-    // primary = the brand's black action color (buttons, switches, sliders)
+    // primary = secondary button fill, switches and sliders (black / white)
     primary = CdRal9016,
     onPrimary = CdRal9005, // 17.3:1
     primaryContainer = CdGray850,
@@ -138,7 +138,7 @@ val CdDarkColors = darkColorScheme(
     onPrimaryFixed = CdRal9016, // 9.5:1
     primaryFixedDim = CdGray700,
     onPrimaryFixedVariant = CdRal9016, // 7.2:1
-    // secondary = muted grey for less prominent actions
+    // secondary = muted grey, not the secondary button fill
     secondary = CdGray400,
     onSecondary = CdGray950, // 7.8:1
     secondaryContainer = CdGray700,
@@ -147,7 +147,7 @@ val CdDarkColors = darkColorScheme(
     onSecondaryFixed = CdGray900, // 12.1:1
     secondaryFixedDim = CdGray300,
     onSecondaryFixedVariant = CdGray900, // 9.8:1
-    // tertiary = the orange cta / accent — use sparingly (see readme)
+    // tertiary = orange primary action (at most one per independent task)
     tertiary = CdOrange400,
     onTertiary = CdRal9005, // 8.4:1
     tertiaryContainer = CdOrange900,
@@ -156,7 +156,7 @@ val CdDarkColors = darkColorScheme(
     onTertiaryFixed = CdRal9005, // 8.4:1
     tertiaryFixedDim = CdRal2004,
     onTertiaryFixedVariant = CdRal9005, // 5.6:1
-    // error — red ramp (light red:600/100, dark red:400/900; on-error red:950, on-error-container red:200)
+    // error and container: red 600/100 in light mode, 400/900 in dark mode
     error = CdRed400,
     onError = CdRed950, // 5.6:1
     errorContainer = CdRed900,
@@ -182,7 +182,7 @@ val CdDarkColors = darkColorScheme(
     inverseSurface = CdRal9016,
     inverseOnSurface = CdGray900,
     inversePrimary = CdRal2004,
-    // misc — surface-tint is deliberately css-off: no tint overlays; compose keeps the library default value for compatibility
+    // misc: omit surface-tint in CSS, retain the Compose role for compatibility
     scrim = CdRal9005,
     surfaceTint = CdRal9016,
 )
