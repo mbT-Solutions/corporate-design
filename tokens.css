@@ -49,21 +49,21 @@
   /* ---- red ramp (h=0) — ramps are full scales; roles pick from them ---- */
   --cd-red-50: #F9F0F0;
   --cd-red-100: #F6E4E4;
-  --cd-red-200: #F59A9A;       /* dark mode error accent */
+  --cd-red-200: #FF8F8F;       /* dark mode on-error-container */
   --cd-red-300: #E08585;
-  --cd-red-400: #DA6262;
+  --cd-red-400: #FF5A5A;       /* dark mode error accent */
   --cd-red-500: #CC3E3E;
   --cd-red-600: #A33030;       /* light mode error accent */
   --cd-red-700: #862727;
   --cd-red-800: #5C2323;
-  --cd-red-900: #3A1A1A;       /* dark mode error container */
-  --cd-red-950: #2E1414;
+  --cd-red-900: #4A1518;       /* dark mode error container */
+  --cd-red-950: #2E1414;       /* dark mode on-error */
 
   /* ---- blue ramp (derived from ral 5005, h≈203°) — info/status only, never an accent ---- */
   --cd-blue-50: #F0F6F9;
   --cd-blue-100: #E4EFF7;      /* light mode info container */
-  --cd-blue-200: #AAD4EE;      /* dark mode info accent, also on-info-container */
-  --cd-blue-300: #7AC0EB;
+  --cd-blue-200: #7DD3FC;      /* dark mode on-info-container */
+  --cd-blue-300: #5AC8FA;      /* dark mode info accent */
   --cd-blue-400: #45ACED;
   --cd-blue-500: #1299ED;
   --cd-blue-600: #0D7EC5;
@@ -104,7 +104,7 @@
   --md-sys-color-tertiary-fixed-dim: #E75B12;
   --md-sys-color-on-tertiary-fixed-variant: #0A0A0A;   /* 5.6:1 */
 
-  /* error — on the red ramp (red:600/100 light, red:200/900 dark) */
+  /* error — red ramp (light red:600/100, dark red:400/900; on-error red:950, on-error-container red:200) */
   --md-sys-color-error: #A33030;
   --md-sys-color-on-error: #F1F0EA;   /* 6.1:1 */
   --md-sys-color-error-container: #F6E4E4;
@@ -223,11 +223,11 @@
   --md-sys-color-tertiary-container: #4F2712;
   --md-sys-color-on-tertiary-container: #EBBEA5;   /* 7.6:1 */
 
-  /* error — on the red ramp (red:600/100 light, red:200/900 dark) */
-  --md-sys-color-error: #F59A9A;
-  --md-sys-color-on-error: #3A1A1A;   /* 7.4:1 */
-  --md-sys-color-error-container: #3A1A1A;
-  --md-sys-color-on-error-container: #F59A9A;   /* 7.4:1 */
+  /* error — red ramp (light red:600/100, dark red:400/900; on-error red:950, on-error-container red:200) */
+  --md-sys-color-error: #FF5A5A;
+  --md-sys-color-on-error: #2E1414;   /* 5.6:1 */
+  --md-sys-color-error-container: #4A1518;
+  --md-sys-color-on-error-container: #FF8F8F;   /* 6.8:1 */
 
   /* background & surfaces */
   --md-sys-color-background: #131516;
@@ -253,18 +253,18 @@
   --md-sys-color-inverse-primary: #E75B12;
 
   /* status colors — tinted container + dark text on light, solid accent + dark text on dark (readme rule 8); info uses the signal blue (ral 5005); success/warning are hand-tuned green/amber outside the grey/orange/red/blue ramps */
-  --cd-success: #8FD5A8;
-  --cd-on-success: #0F2A19;        /* 9.0:1 */
-  --cd-success-container: #1D4630;
-  --cd-on-success-container: #C4EBD2;   /* 8.2:1 */
-  --cd-warning: #FFD48A;
-  --cd-on-warning: #2E2000;        /* 11.4:1 */
-  --cd-warning-container: #46380F;
-  --cd-on-warning-container: #FFE1A0;   /* 9.0:1 */
-  --cd-info: #AAD4EE;
-  --cd-on-info: #092434;           /* 10.2:1 */
+  --cd-success: #5BE38A;
+  --cd-on-success: #0F2A19;        /* 9.4:1 */
+  --cd-success-container: #0E4A2A;
+  --cd-on-success-container: #86EFAC;   /* 7.4:1 */
+  --cd-warning: #FFC53D;
+  --cd-on-warning: #2E2000;        /* 10.1:1 */
+  --cd-warning-container: #4D3800;
+  --cd-on-warning-container: #FFD166;   /* 7.7:1 */
+  --cd-info: #5AC8FA;
+  --cd-on-info: #092434;           /* 8.4:1 */
   --cd-info-container: #083754;
-  --cd-on-info-container: #AAD4EE;   /* 7.9:1 */
+  --cd-on-info-container: #7DD3FC;   /* 7.5:1 */
 
   /* links — orange-700 on light (6.8:1), orange-400 on dark (7.8:1); hover shifts one ramp step (darker on light, lighter on dark), never ral 2004 */
   --cd-link: #FF8A3D;

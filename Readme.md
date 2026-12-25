@@ -212,7 +212,7 @@ Prefer roles first.
 | `surface-container-highest`              | `#E1E3E5`             | `#383E42`             | elevated cards, sheets                       |
 | `surface-variant` / `on-`                | `#F1F0EA` / `#606A71` | `#212426` / `#A2AAAF` | input fills, secondary text                  |
 | `outline` / `outline-variant`            | `#7D8991` / `#E1E3E5` | (same) / `#3A3F42`    | input borders / decorative lines             |
-| `error` / `on-error`                     | `#A33030` / `#F1F0EA` | `#F59A9A` / `#3A1A1A` | error states                                 |
+| `error` / `on-error`                     | `#A33030` / `#F1F0EA` | `#FF5A5A` / `#2E1414` | error states                                 |
 | `inverse-surface` / `inverse-on-surface` | `#212426` / `#F1F0EA` | `#F1F0EA` / `#212426` | snackbars, tooltips                          |
 | `inverse-primary`                        | `#FF8A3D`             | `#E75B12`             | accent on inverse surfaces (snackbar action) |
 
@@ -220,9 +220,9 @@ Prefer roles first.
 
 | Role                     | Light                 | Dark                  | Usage                                       |
 |--------------------------|-----------------------|-----------------------|---------------------------------------------|
-| `success` / `on-success` | `#256E43` / `#F1F0EA` | `#8FD5A8` / `#0F2A19` | confirmations, online states                |
-| `warning` / `on-warning` | `#8A5A00` / `#F1F0EA` | `#FFD48A` / `#2E2000` | cautions, degraded states                   |
-| `info` / `on-info`       | `#005387` / `#F1F0EA` | `#AAD4EE` / `#092434` | neutral hints, tips (signal blue, ral 5005) |
+| `success` / `on-success` | `#256E43` / `#F1F0EA` | `#5BE38A` / `#0F2A19` | confirmations, online states                |
+| `warning` / `on-warning` | `#8A5A00` / `#F1F0EA` | `#FFC53D` / `#2E2000` | cautions, degraded states                   |
+| `info` / `on-info`       | `#005387` / `#F1F0EA` | `#5AC8FA` / `#092434` | neutral hints, tips (signal blue, ral 5005) |
 | `link` / `link-hover`    | `#954216` / `#723615` | `#FF8A3D` / `#EBBEA5` | text links on body surfaces                 |
 
 `(same)` = identical to the light value; `—` = not defined for that mode.
@@ -232,6 +232,10 @@ The full set of roles (including `*-fixed`, `surface-container-*`, `scrim`, `sha
 `tokens.css`. `surface-tint` is intentionally not emitted: no tint overlays are used, and emitting
 it would tint M3 surfaces black (light) or white (dark). Compose keeps the library default value for
 compatibility.
+
+The key-token table above does not list the status containers — `error-container`,
+`success-container`, `warning-container`, `info-container` and their `on-*` colors are only in
+`tokens.css` (and `CdColor.kt` / `CdSemantic.kt`), which is the full reference.
 
 ---
 
@@ -257,7 +261,10 @@ compatibility.
    as the light `primary-container` / `primary-fixed` (with traffic-white content, 9.5:1), and as
    dark `surface-container-highest`. Do not use it behind body content.
 8. **Status colors** stay tinted background + dark text (success/warning/error/info pattern);
-   warning is deliberately yellow/amber, never orange.
+   warning is deliberately yellow/amber, never orange. In dark mode the solid status accents are
+   high-chroma: use them for fills, icons, borders and large text on
+   `surface`/`background`/`surface-container`; for body-size text on
+   `surface-container-high`/`-highest`, use the matching `on-*-container` color instead.
 9. **Signal Blue (RAL 5005) is info only.** It backs the `info` status family (solid accent, tinted
    container) — never a button, nav item or accent. Info-adjacent visuals may use the blue ramp (see
    ramp guide).
@@ -303,6 +310,10 @@ ramp is derived from RAL 5005 and backs the `info` role — outside that, use it
 visuals (help illustrations, info charts), never as an accent. `success` and `warning` are hand-tuned
 green/amber and intentionally have no ramp — the four brand ramps are grey/orange/red/blue. Add
 green/amber ramps only if a third success/warning shade is ever needed.
+
+In dark mode `error` uses `red-400` with `red-900`/`red-950` for the container and on-color, and
+`red-200` as the `on-error-container` text color; `info` uses `blue-300` with `blue-900`/`blue-950`
+for the container and on-color, and `blue-200` as the `on-info-container` text color.
 
 ---
 

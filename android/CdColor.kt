@@ -43,21 +43,21 @@ val CdOrange950 = Color(0xFF391D0E)
 // red ramp (h=0) — ramps are full scales; roles pick from them
 val CdRed50 = Color(0xFFF9F0F0)
 val CdRed100 = Color(0xFFF6E4E4)
-val CdRed200 = Color(0xFFF59A9A) // dark mode error accent
+val CdRed200 = Color(0xFFFF8F8F) // dark mode on-error-container
 val CdRed300 = Color(0xFFE08585)
-val CdRed400 = Color(0xFFDA6262)
+val CdRed400 = Color(0xFFFF5A5A) // dark mode error accent
 val CdRed500 = Color(0xFFCC3E3E)
 val CdRed600 = Color(0xFFA33030) // light mode error accent
 val CdRed700 = Color(0xFF862727)
 val CdRed800 = Color(0xFF5C2323)
-val CdRed900 = Color(0xFF3A1A1A) // dark mode error container
-val CdRed950 = Color(0xFF2E1414)
+val CdRed900 = Color(0xFF4A1518) // dark mode error container
+val CdRed950 = Color(0xFF2E1414) // dark mode on-error
 
 // blue ramp (derived from ral 5005, h≈203°) — info/status only, never an accent
 val CdBlue50 = Color(0xFFF0F6F9)
 val CdBlue100 = Color(0xFFE4EFF7) // light mode info container
-val CdBlue200 = Color(0xFFAAD4EE) // dark mode info accent, also on-info-container
-val CdBlue300 = Color(0xFF7AC0EB)
+val CdBlue200 = Color(0xFF7DD3FC) // dark mode on-info-container
+val CdBlue300 = Color(0xFF5AC8FA) // dark mode info accent
 val CdBlue400 = Color(0xFF45ACED)
 val CdBlue500 = Color(0xFF1299ED)
 val CdBlue600 = Color(0xFF0D7EC5)
@@ -95,7 +95,7 @@ val CdLightColors = lightColorScheme(
     onTertiaryFixed = CdRal9005, // 8.4:1
     tertiaryFixedDim = CdRal2004,
     onTertiaryFixedVariant = CdRal9005, // 5.6:1
-    // error — on the red ramp (red:600/100 light, red:200/900 dark)
+    // error — red ramp (light red:600/100, dark red:400/900; on-error red:950, on-error-container red:200)
     error = CdRed600,
     onError = CdRal9016, // 6.1:1
     errorContainer = CdRed100,
@@ -156,11 +156,11 @@ val CdDarkColors = darkColorScheme(
     onTertiaryFixed = CdRal9005, // 8.4:1
     tertiaryFixedDim = CdRal2004,
     onTertiaryFixedVariant = CdRal9005, // 5.6:1
-    // error — on the red ramp (red:600/100 light, red:200/900 dark)
-    error = CdRed200,
-    onError = CdRed900, // 7.4:1
+    // error — red ramp (light red:600/100, dark red:400/900; on-error red:950, on-error-container red:200)
+    error = CdRed400,
+    onError = CdRed950, // 5.6:1
     errorContainer = CdRed900,
-    onErrorContainer = CdRed200, // 7.4:1
+    onErrorContainer = CdRed200, // 6.8:1
     // background & surfaces
     background = CdGray950,
     onBackground = CdRal9016, // 16.0:1
