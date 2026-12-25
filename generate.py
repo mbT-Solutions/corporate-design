@@ -64,7 +64,7 @@ def pair_base(name):
 
 
 def verify(data):
-    """on-* pairs and links >= 4.5:1, outline >= 3:1 against the mode background."""
+    """on-* pairs and links >= 4.5:1 on body/card surfaces, outline >= 3:1 on background."""
     for group in data["roles"] + data["semantic"]:
         for mode in ("light", "dark"):
             toks = {}
@@ -78,6 +78,7 @@ def verify(data):
                 if base and toks.get(base):
                     check(name, fg, toks[base], 4.5, mode)
     bg_group = next(g["tokens"] for g in data["roles"] if "background" in g["tokens"])
+    link_surfaces = ("background", "surface-variant", "surface-container-highest")
     for mode in ("light", "dark"):
         bg = resolve(bg_group["background"][mode], data)
         for group in data["roles"]:
@@ -89,8 +90,11 @@ def verify(data):
             for name in ("link", "link-hover"):
                 spec = group["tokens"].get(name)
                 if spec and spec.get(mode):
-                    check(name, resolve(spec[mode], data), bg, 4.5, mode,
-                          "link text")
+                    fg = resolve(spec[mode], data)
+                    for surface in link_surfaces:
+                        surface_bg = resolve(bg_group[surface][mode], data)
+                        check(name, fg, surface_bg, 4.5, mode,
+                              f"link text on {surface}")
 
 
 # ---------- naming ----------
