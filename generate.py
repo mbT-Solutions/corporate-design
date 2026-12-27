@@ -623,6 +623,10 @@ def main():
         "android/CdSemantic.kt": emit_kt_status(data),
         "android/CdTheme.kt": emit_kt_template("CdTheme.kt"),
         "android/CdActions.kt": emit_kt_template("CdActions.kt"),
+        "android/CdComponents.kt": emit_kt_template("CdComponents.kt"),
+        "android/CdForms.kt": emit_kt_template("CdForms.kt"),
+        "android/CdFeedback.kt": emit_kt_template("CdFeedback.kt"),
+        "android/CdNavigation.kt": emit_kt_template("CdNavigation.kt"),
     }
     if FAILURES:
         print("CONTRAST FAILURES:", file=sys.stderr)

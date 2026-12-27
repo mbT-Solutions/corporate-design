@@ -30,12 +30,18 @@ fun CdButton(
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
+    val scheme = MaterialTheme.colorScheme
     if (priority == CdActionPriority.Neutral) {
-        OutlinedButton(onClick = onClick, modifier = modifier, enabled = enabled, content = content)
+        OutlinedButton(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = scheme.primary),
+            content = content,
+        )
         return
     }
 
-    val scheme = MaterialTheme.colorScheme
     val primary = priority == CdActionPriority.Primary
     Button(
         onClick = onClick,

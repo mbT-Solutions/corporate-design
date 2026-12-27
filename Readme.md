@@ -15,7 +15,7 @@ preference (`prefers-color-scheme`), later visits the stored choice. Dark mode u
 | File                      | Purpose                                                                                                                                           |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `tokens.json`             | **Single source of truth**: brand anchors, ramps, roles, semantic colors, typography, shapes, elevation                                           |
-| `templates/*.kt`          | Kotlin sources for the theme wrapper and action components                                                                                        |
+| `templates/*.kt`          | Kotlin sources for the theme wrapper, actions and other controls                                                                                   |
 | `generate.py`             | Generates CSS, Kotlin and the key-token table. `--check` verifies sync and contrast without writing                                               |
 | `tokens.css`              | Material 3 system tokens (`--md-sys-color-*`) for light and dark — except the intentionally omitted `surface-tint` — plus brand anchors and ramps |
 | `svelte/`                 | Private Svelte 5 package with typed components, theme and tokens                                                                                  |
@@ -26,6 +26,10 @@ preference (`prefers-color-scheme`), later visits the stored choice. Dark mode u
 | `android/CdSemantic.kt`   | Success/warning/info/link colors — outside the M3 `ColorScheme`, via `cdSemanticColors()` / `LocalCdSemanticColors`                               |
 | `android/CdTheme.kt`      | `CdTheme()` composable — the `theme.ts` analog: system dark mode by default, override via `darkTheme`                                             |
 | `android/CdActions.kt`    | `CdButton`, `CdActionPriority` and responsive `CdActionGroup`                                                                                     |
+| `android/CdComponents.kt` | Switch, slider, filter chip, snackbar host, tooltip and inline link styles                                                                          |
+| `android/CdForms.kt`      | Text field, checkbox, radio controls, menu, select, date and time pickers, search and segmented buttons                                              |
+| `android/CdFeedback.kt`   | Card, badge, alert, dialog, modal bottom sheet, progress indicators, loading and empty states                                                        |
+| `android/CdNavigation.kt` | Navigation bar and rail, tabs, icon button, floating action button and theme toggle                                                                 |
 
 Brand anchors (original RAL codes — do not modify): RAL 9005 `#0A0A0A`, RAL 7016 `#383E42`, RAL 9016
 `#F1F0EA`, RAL 2004 `#E75B12`, RAL 5005 `#005387`.
@@ -337,24 +341,35 @@ the primary button only. This styling example uses the direct alias and Svelte 5
 
 ## Android (Jetpack Compose Material 3)
 
-### 1. Copy the six files
+### 1. Copy the ten files
 
-Copy `CdColor.kt`, `CdType.kt`, `CdShape.kt`, `CdSemantic.kt`, `CdTheme.kt` and `CdActions.kt`
-from `android/` into your app module (e.g. `app/src/main/kotlin/<your-package>/corporatedesign/`).
+Copy all `android/*.kt` into your app module (e.g. `app/src/main/kotlin/<your-package>/corporatedesign/`).
 Adjust the `package` line in the copies to your module's package path. Do not also copy
 `templates/`. The files use Compose Material 3 and its Compose dependencies.
 
-Requires **Material 3 1.4.0+**: the `*Fixed` roles (`primaryFixed`, …) became `lightColorScheme()` /
-`darkColorScheme()` constructor parameters only in 1.4.0. On older versions drop those lines (the
-fixed roles then fall back to library defaults).
+The full setup requires **Material 3 1.4.0+**. Version 1.4.0 introduced both the `*Fixed`
+parameters for `lightColorScheme()` and `darkColorScheme()` and the `TooltipAnchorPosition`
+API used by `CdTooltip`. In 1.4.0, use `@OptIn(ExperimentalMaterial3Api::class)` on functions
+calling `CdTooltip`, `CdTimePicker` or `CdModalBottomSheet`. `CdSelect` and `CdSearchBar`
+opt in internally. No icon pack or navigation library is required.
 
 ### 2. Wrap your app
 
+Put a root Material 3 `Surface` or `Scaffold` **inside** `CdTheme`. The theme supplies the
+scheme but does not paint the screen or set `LocalContentColor`. `Surface` defaults to
+`surface` and `onSurface`. A `Column` with only a background can leave text and icons black
+in dark mode. Let nested containers supply their own content colors.
+
 ```kotlin
 CdTheme {
-    AppNavHost() // your content
+    Surface(modifier = Modifier.fillMaxSize()) {
+        AppNavHost() // your content
+    }
 }
 ```
+
+For a root `Scaffold`, use `containerColor = MaterialTheme.colorScheme.surface` and
+`contentColor = MaterialTheme.colorScheme.onSurface` and apply its inner padding to your content.
 
 By default `CdTheme` follows the system dark-mode setting. To override it, pass `darkTheme = true` /
 `darkTheme = false`. `CdTheme` also applies `CdTypography` and `CdShapes`.
@@ -368,13 +383,22 @@ val themeState = rememberCdThemeState(
     onThemeChange = { dark -> saveDark(dark) }, // e.g. write to DataStore
 )
 
-CdTheme(state = themeState) { /* ... */ }
-// themeState.toggle() from any settings screen
+CdTheme(state = themeState) {
+    Surface(modifier = Modifier.fillMaxSize()) {
+        Column {
+            CdThemeToggle(
+                nextModeLabel = if (themeState.isDark) "Use light mode" else "Use dark mode",
+                onToggle = themeState::toggle,
+            )
+        }
+    }
+}
 ```
 
-### 3. Use the actions and colors
+### 3. Use the actions, controls and colors
 
-Inside `CdTheme`, use `CdButton` and supply one matching button per `CdActionGroup` slot.
+All examples below assume the root `Surface` or `Scaffold` inside `CdTheme` shown above.
+Use `CdButton` and supply one matching button per `CdActionGroup` slot.
 The group measures the buttons against the available width, including spacing. Long labels
 can trigger stacking even on a wide device. Omit `primary` when there is no main action.
 In a short host the group scrolls vertically when needed. If a scrolling parent provides
@@ -407,6 +431,181 @@ fun SettingsActions(
 `CdButton` defaults to `CdActionPriority.Secondary`. Both components accept a `modifier`.
 Neutral uses an `OutlinedButton`. The secondary fill uses Material `primary`, **not** Material
 `secondary`. Primary uses `tertiary` with `onTertiary` content.
+
+Keep state in the caller. For example, inside a `Column` in the root `Surface`:
+
+```kotlin
+CdSwitch("Notifications", notifications, onNotificationsChange)
+CdSlider(
+    label = "Volume",
+    value = volume,
+    valueLabel = "${volume.toInt()}%",
+    onValueChange = onVolumeChange,
+    valueRange = 0f..100f,
+    steps = 9,
+    enabled = notifications,
+)
+CdFilterChip("Unread", unreadOnly, onClick = { onUnreadChange(!unreadOnly) })
+```
+
+Pass a localized slider value with units. The label and value are announced on the adjustable
+control. `steps` counts the stops between the endpoints.
+
+On the root `Scaffold`, set `snackbarHost = { CdSnackbarHost(hostState) }` with
+`val hostState = remember { SnackbarHostState() }`. In a coroutine, call
+`hostState.showSnackbar("Archived", actionLabel = "Undo", withDismissAction = true)` and
+handle `SnackbarResult.ActionPerformed` to undo. Omit `actionLabel` for a message only.
+
+For optional help, opt in with `@OptIn(ExperimentalMaterial3Api::class)` and use
+`CdTooltip("Volume help", "Adjusts notification sounds", rememberTooltipState())`.
+Tap, long press or focus the button and press Enter or Space. Keep essential instructions inline.
+
+Use `cdTextLinkStyles()` on a `LinkAnnotation` in a paragraph or card. The caller supplies
+the URL or a `LinkAnnotation.Clickable` handler:
+
+```kotlin
+val styles = cdTextLinkStyles()
+Text(buildAnnotatedString {
+    append("Read the ")
+    withLink(LinkAnnotation.Url("https://example.org/help", styles)) { append("guide") }
+    append(".")
+})
+```
+
+#### Forms and search
+
+Supply localized strings, state and callbacks from your screen. A non-null `errorText`
+replaces supporting text and sets the field's error semantics.
+Pass `readOnly`, `keyboardOptions` or `visualTransformation` as needed.
+
+```kotlin
+CdTextField("Email", email, onEmailChange, supportingText = "Work address", errorText = emailError)
+CdCheckbox("Send receipts", receipts, onReceiptsChange)
+
+val plans = listOf(CdOption("free", "Free"), CdOption("pro", "Pro"))
+CdRadioGroup(plans, plan, onPlanChange)
+// Alternative presentations of the same choice:
+CdSegmentedButtons(plans, plan, onPlanChange)
+CdSelect("Plan", plans, plan, onPlanChange, selectOpen, onSelectOpenChange)
+```
+
+Use unique, stable keys, not translated labels. The group and select accept `null` for no
+selection. For custom radio layouts, place `CdRadioButton("Free", plan == "free", { onPlanChange("free") })`
+and its peers in a `Column(Modifier.selectableGroup())`. The whole labeled row is one target.
+Use `enabled = false` to disable a control.
+
+`CdDropdownMenu` runs actions rather than storing a selection. Both menu types request
+`onExpandedChange(false)` on dismissal or choice. Keep expansion state separate for each.
+
+```kotlin
+val actions = listOf(CdOption("share", "Share"), CdOption("archive", "Archive"))
+CdDropdownMenu("More", actions, menuOpen, onMenuOpenChange, onAction)
+
+CdSearchBar(
+    label = "Search files",
+    query = query,
+    onQueryChange = onQueryChange,
+    onSearch = {
+        onSubmit(it)
+        onSearchOpenChange(false)
+    },
+    expanded = searchOpen,
+    onExpandedChange = onSearchOpenChange,
+) {
+    results.forEach { Text(it) }
+}
+```
+
+Give the search bar room to expand. Filter results in the caller and decide when to collapse
+after a search or result click. For pickers, create draft state **inside** the conditional
+editor so cancellation discards it. Copy values to the app only on confirmation:
+
+```kotlin
+val date = rememberDatePickerState(initialSelectedDateMillis = savedDate)
+val time = rememberTimePickerState(
+    initialHour = savedHour,
+    initialMinute = savedMinute,
+    is24Hour = use24h,
+)
+CdDatePicker(date)
+CdTimePicker(time)
+```
+
+`date.selectedDateMillis` is midnight UTC for the chosen day, or `null` for no selection.
+`time.hour` is 0–23 and `time.minute` is 0–59. `is24Hour` chooses 12/24-hour display only.
+
+#### Feedback and overlays
+
+`CdCard` is not clickable. `CdBadge` is static. `CdAlert` announces errors assertively and
+other changes politely. Include the status in the message so color is not the only cue.
+
+```kotlin
+CdCard {
+    CdBadge(CdStatus.Success, "Saved")
+    CdAlert(CdStatus.Warning, "Warning: storage almost full")
+    CdAlert(CdStatus.Error, "Error: upload failed")
+    CdAlert(CdStatus.Info, "Info: sync runs nightly")
+}
+```
+
+Compose overlays only while visible. Clear the visibility flag on dismissal, including
+Back, scrim and the dialog's neutral close button. Omit `confirmButton` for a message only.
+The caller handles confirmation and closes the dialog.
+
+```kotlin
+if (showDialog) {
+    CdDialog(
+        title = "Archive file?",
+        closeLabel = "Cancel",
+        onDismissRequest = closeDialog,
+        confirmButton = { CdButton(onClick = archiveAndClose) { Text("Archive") } },
+    ) { Text("You can restore this file later.") }
+}
+if (showSheet) {
+    CdModalBottomSheet(rememberModalBottomSheetState(), onDismissRequest = closeSheet) {
+        Text("File details")
+    }
+}
+```
+
+Use a localized accessible label for each progress indicator. Pass a fraction from `0f` to
+`1f`, or omit `progress` (default `null`) when the total is unknown. Show one state at a time:
+
+```kotlin
+CdLinearProgressIndicator("Uploading", progress = 0.5f)
+CdCircularProgressIndicator("Connecting")
+CdLoadingState("Loading files")
+CdEmptyState("No files", description = "Try another search.") {
+    CdButton(onClick = clearSearch) { Text("Clear search") }
+}
+```
+
+#### Navigation and icon actions
+
+Share stable destination keys between layouts and update the route in `onNavigate`.
+Supply decorative icon lambdas such as `{ Icon(homeVector, contentDescription = null) }`.
+Let icons inherit the content color. Labels supply the accessible names.
+
+```kotlin
+val destinations = listOf(
+    CdDestination("home", "Home", homeIcon),
+    CdDestination("files", "Files", filesIcon),
+)
+if (wide) {
+    CdNavigationRail(destinations, route, onNavigate)
+} else {
+    CdNavigationBar(destinations, route, onNavigate)
+}
+CdTabs(listOf("Recent", "Shared"), selectedTab, onTabChange)
+CdIconButton("Refresh", refresh, enabled = !busy, icon = refreshIcon)
+CdFloatingActionButton("Add file", addFile, icon = addIcon)
+```
+
+Pass a valid zero-based tab index. The floating action button uses `primary` / `onPrimary`
+by default. Set `primary = true` only for the view's sole orange action (`tertiary` /
+`onTertiary`). The selected navigation indicator uses the same orange and black pair.
+
+#### Colors
 
 Read **Material 3 role** colors from `MaterialTheme.colorScheme` instead of hardcoding them. Status
 (`success`/`warning`/`info`) and `link` live outside the `ColorScheme` and are read via
@@ -511,8 +710,8 @@ The key-token table above does not list the status containers — `error-contain
 ## Changing tokens (codegen)
 
 Edit `tokens.json` for token values and role guidance. It drives `tokens.css`, the key-token
-table and the color, type, shape and semantic Kotlin files. Edit `templates/CdTheme.kt` and
-`templates/CdActions.kt` for the Kotlin theme wrapper and actions. The generator adds a source
+table and the color, type, shape and semantic Kotlin files. Edit `templates/*.kt` for the
+Kotlin theme wrapper, actions, controls, forms, feedback and navigation. The generator adds a source
 header to each template. Never edit `tokens.css` or `android/*.kt` by hand:
 
 ```bash
