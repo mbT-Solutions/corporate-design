@@ -1,9 +1,9 @@
 <script lang="ts">
-  import '@mbt/corporate-design-svelte/tokens.css';
+  import '@mbtdi/corporate-design-svelte/tokens.css';
   import {
     ActionGroup, Button, Checkbox, Chip, Dialog, Slider, Snackbar, Switch, TextField, TextLink,
     Tooltip,
-  } from '@mbt/corporate-design-svelte';
+  } from '@mbtdi/corporate-design-svelte';
 
   let name = $state<string>();
   let news = $state<boolean>();

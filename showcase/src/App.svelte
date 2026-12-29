@@ -3,7 +3,7 @@
   import {
     ActionGroup, Alert, Badge, Button, Card, Checkbox, Dialog, Navigation,
     Snackbar, TextField, TextLink, ThemeToggle, type Status,
-  } from '@mbt/corporate-design-svelte';
+  } from '@mbtdi/corporate-design-svelte';
   import { state_layers } from '../../tokens.json';
   import ChartExample from './ChartExample.svelte';
   import Foundations from './Foundations.svelte';
