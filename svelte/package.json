@@ -1,10 +1,33 @@
 {
-  "name": "@mbt/corporate-design-svelte",
-  "version": "0.4.0",
-  "private": true,
+  "name": "@mbtdi/corporate-design-svelte",
+  "description": "Typed Svelte 5 components, themes and CSS tokens for mbT Corporate Design",
+  "keywords": [
+    "svelte",
+    "components",
+    "design-system",
+    "design-tokens",
+    "material-design"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mbT-Solutions/corporate-design.git",
+    "directory": "svelte"
+  },
+  "homepage": "https://design.mbtdi.com",
+  "bugs": {
+    "url": "https://github.com/mbT-Solutions/corporate-design/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
-  "files": ["build"],
-  "sideEffects": ["**/*.css"],
+  "files": [
+    "build"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
   "svelte": "./build/index.js",
   "types": "./build/index.d.ts",
   "exports": {
@@ -21,8 +44,10 @@
   },
   "scripts": {
     "check": "svelte-check --tsconfig ./tsconfig.json",
-    "build": "svelte-package -i src/lib -o build && npm run copy:css",
+    "prepack": "npm run build 1>&2",
+    "build": "svelte-package -i src/lib -o build && npm run copy:css && npm run copy:license",
     "copy:css": "node -e \"require('node:fs').copyFileSync('../tokens.css', 'build/tokens.css')\"",
+    "copy:license": "node -e \"require('fs').copyFileSync('../License.txt', 'build/License.txt')\"",
     "test:consumer": "node tests/consumer.mjs"
   },
   "peerDependencies": {

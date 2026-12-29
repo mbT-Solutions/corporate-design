@@ -9,8 +9,9 @@ const run = (command, ...args) => execFileSync(command, args, { cwd, stdio: 'inh
 
 try {
   const [pack] = JSON.parse(execFileSync('npm', ['pack', '--json', '--pack-destination', cwd]));
-  assert.equal(pack.name, '@mbt/corporate-design-svelte');
+  assert.equal(pack.name, '@mbtdi/corporate-design-svelte');
   const files = new Set(pack.files.map(({ path }) => path));
+  assert.ok(files.has('Readme.md'), 'Missing package Readme.md');
   for (const path of files) {
     assert.doesNotMatch(path, /^(src|scripts)\//);
   }
@@ -26,7 +27,7 @@ try {
   delete devDependencies['@playwright/test'];
   write('package.json', JSON.stringify({
     private: true, type: 'module', devDependencies,
-    dependencies: { '@mbt/corporate-design-svelte': `file:./${pack.filename}` },
+    dependencies: { '@mbtdi/corporate-design-svelte': `file:./${pack.filename}` },
     scripts: {
       check: 'svelte-check --tsconfig ./tsconfig.json',
       build: 'vite build && vite build --ssr server.js --outDir ssr',
@@ -34,7 +35,13 @@ try {
   }));
   run('npm', 'install', '--prefer-offline', '--no-audit', '--no-fund');
 
-  const installed = join(cwd, 'node_modules/@mbt/corporate-design-svelte');
+  const installed = join(cwd, 'node_modules/@mbtdi/corporate-design-svelte');
+  const manifest = JSON.parse(readFileSync(join(installed, 'package.json')));
+  assert.equal(manifest.publishConfig?.access, 'public');
+  assert.equal(Object.hasOwn(manifest, 'private'), false);
+  assert.equal(manifest.license, 'MIT');
+  const license = readFileSync(join(installed, 'build/License.txt'));
+  assert.deepEqual(license, readFileSync('../License.txt'));
   const css = readFileSync(join(installed, 'build/tokens.css'));
   assert.deepEqual(css, readFileSync('../tokens.css'));
   for (const path of files) {
@@ -55,7 +62,7 @@ try {
     import { mount, type ComponentProps } from 'svelte';
     import {
       Button, Chip, Slider, Snackbar, Switch, TextLink, ThemeToggle, Tooltip, initTheme,
-    } from '@mbt/corporate-design-svelte';
+    } from '@mbtdi/corporate-design-svelte';
     import App from './App.svelte';
     // @ts-expect-error Invalid variants must not type-check.
     const invalid: ComponentProps<typeof Button>['variant'] = 'unknown';
@@ -80,14 +87,14 @@ try {
   `);
   write('src/App.svelte', `
     <script lang="ts">
-      import '@mbt/corporate-design-svelte/tokens.css';
+      import '@mbtdi/corporate-design-svelte/tokens.css';
       import {
         ActionGroup, Alert, Badge, Button, Card, Checkbox, Chip, Dialog, Navigation,
         Slider, Snackbar, Switch, TextField, TextLink, ThemeToggle, Tooltip, theme,
-      } from '@mbt/corporate-design-svelte';
+      } from '@mbtdi/corporate-design-svelte';
       import {
         theme as shared, setTheme, toggleTheme, type Theme,
-      } from '@mbt/corporate-design-svelte/theme';
+      } from '@mbtdi/corporate-design-svelte/theme';
 
       if (shared !== theme) throw new Error('Duplicate theme store');
       let value = $state<string>();

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Chip, Slider, Switch, Tooltip, theme } from '@mbt/corporate-design-svelte';
+  import { Chip, Slider, Switch, Tooltip, theme } from '@mbtdi/corporate-design-svelte';
 
   const quarters = [64, 83, 71, 92];
   const series = $derived($theme === 'light' ? [500, 300, 700] : [400, 300, 600]);

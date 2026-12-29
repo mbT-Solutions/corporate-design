@@ -1,0 +1,47 @@
+name: "Deploy to GitHub Pages"
+
+on:
+    workflow_run:
+        workflows: ["build and release"]
+        types: [completed]
+        branches: [main]
+
+permissions:
+    contents: read
+    pages: write
+    id-token: write
+
+concurrency:
+    group: pages
+    cancel-in-progress: true
+
+jobs:
+    deploy:
+        runs-on: ubuntu-latest
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+
+        steps:
+            - name: Download build
+              uses: actions/download-artifact@v8
+              with:
+                  github-token: ${{ github.token }}
+                  repository: ${{ github.repository }}
+                  run-id: ${{ github.event.workflow_run.id }}
+                  path: ${{ runner.temp }}/tmp-builds
+            - name: Decompress
+              run: |
+                  docker run --pull always --rm \
+                      --volume "${{ runner.temp }}/tmp-builds:/media/builds:ro" \
+                      --volume "$PWD/:/media/workdir" \
+                      --workdir /media/workdir \
+                      docker.io/madebytimo/scripts \
+                      bash -c 'compress.sh --decompress \
+                          /media/builds/corporate-design-showcase-*.tar.zst'
+                  rm -r ${{ runner.temp }}/tmp-builds
+                  mv corporate-design-showcase-*/ github-pages
+            - uses: actions/upload-pages-artifact@v5
+              with:
+                  path: ./github-pages
+            - uses: actions/deploy-pages@v5

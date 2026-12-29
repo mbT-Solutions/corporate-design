@@ -10,7 +10,7 @@
     "test": "playwright test"
   },
   "dependencies": {
-    "@mbt/corporate-design-svelte": "file:../svelte"
+    "@mbtdi/corporate-design-svelte": "file:../svelte"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

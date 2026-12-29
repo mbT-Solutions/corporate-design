@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { TextLink, theme } from '@mbt/corporate-design-svelte';
+  import { TextLink, theme } from '@mbtdi/corporate-design-svelte';
   import { brand, elevation, ramps, shapes, typography } from '../../tokens.json';
 
   const anchors = Object.entries(brand).flatMap(([key, color]) =>
