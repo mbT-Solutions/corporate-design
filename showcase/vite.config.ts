@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig, loadEnv } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 
@@ -8,7 +9,23 @@ export default defineConfig(({ mode }) => {
     const buildDir = env.BUILDER_OUTPUT_DIR;
 
     return {
-        plugins: [svelte()],
+        plugins: [
+            svelte(),
+            {
+                name: 'material-icons-license',
+                apply: 'build',
+                generateBundle() {
+                    const url = new URL(import.meta.resolve('@material-design-icons/svg/LICENSE'));
+                    const heading =
+                        'Google Material Icons: account_tree (@material-design-icons/svg)';
+                    this.emitFile({
+                        type: 'asset',
+                        fileName: 'third-party-licenses.txt',
+                        source: `${heading}\n\n${readFileSync(url, 'utf8')}`,
+                    });
+                },
+            },
+        ],
         resolve: { dedupe: ['svelte'] },
         server: {
             host: '127.0.0.1',

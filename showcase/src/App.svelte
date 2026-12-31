@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import {
-    ActionGroup, Alert, Badge, Button, Card, Checkbox, Dialog, Navigation,
+    ActionGroup, Alert, Badge, Button, Card, Checkbox, Dialog, Footer, Navigation,
     Snackbar, TextField, TextLink, ThemeToggle, type Status,
   } from '@mbtdi/corporate-design-svelte';
   import { state_layers } from '../../tokens.json';
@@ -137,6 +137,10 @@
     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d={path} />
   </svg>
+{/snippet}
+
+{#snippet accountTree()}
+  <span class="account-tree"></span>
 {/snippet}
 
 <header class="masthead" bind:this={masthead}
@@ -302,3 +306,14 @@
     </div>
   </section>
 </main>
+
+<div class="wrap">
+  <Footer
+    links={[{ href: 'https://mbtdi.com/impressum', label: 'Impressum' }]}
+    iconLinks={[{
+      href: 'https://github.com/mbT-Solutions/corporate-design',
+      label: 'Repository',
+      icon: accountTree,
+    }]}
+  />
+</div>

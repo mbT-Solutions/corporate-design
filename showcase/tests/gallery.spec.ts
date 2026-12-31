@@ -261,7 +261,33 @@ async function expectUnobscuredText(label: Locator, value: string) {
   }, value)).toBe(true);
 }
 
-for (const theme of ['light', 'dark']) {
+for (const theme of ['light', 'dark'] as const) {
+  test(`footer links use the link colors in ${theme} mode`, async ({ page }) => {
+    if (theme === 'dark') await page.getByRole('button', { name: 'Dark mode' }).click();
+    const footer = page.getByRole('contentinfo');
+    const [normal, hover] = await colors(footer, '--cd-link', '--cd-link-hover');
+    const repository = footer.getByRole('link', { name: 'Repository', exact: true });
+    const icon = repository.locator('.account-tree');
+    await expect(icon).toHaveCSS('background-color', normal);
+    for (const link of await footer.getByRole('link').all()) {
+      await expect(link).toHaveCSS('color', normal);
+      await link.hover();
+      await expect(link).toHaveCSS('color', hover);
+    }
+    await repository.hover();
+    await expect(icon).toHaveCSS('background-color', hover);
+  });
+
+  test(`repository icon stays visible in forced ${theme} colors`, async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active', colorScheme: theme });
+    const repository = page.getByRole('link', { name: 'Repository', exact: true });
+    const icon = repository.locator('.account-tree');
+    const link = await repository.evaluate(node => getComputedStyle(node).color);
+    const canvas = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    await expect(icon).toHaveCSS('background-color', link);
+    await expect(icon).not.toHaveCSS('background-color', canvas);
+  });
+
   test(`upward help clears the focused range and switch in ${theme} mode`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     if (theme === 'dark') await page.getByRole('button', { name: 'Dark mode' }).click();
@@ -424,6 +450,55 @@ for (const theme of ['light', 'dark']) {
 }
 
 for (const width of [320, 1280]) {
+  test(`footer follows content and aligns links at ${width}px`, async ({ page }) => {
+    const height = 800;
+    await page.setViewportSize({ width, height });
+    const footer = page.getByRole('contentinfo');
+    const impressum = footer.getByRole('link', { name: 'Impressum', exact: true });
+    const repository = footer.getByRole('link', { name: 'Repository', exact: true });
+    await expect(footer).not.toBeInViewport();
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(footer).toBeInViewport({ ratio: 1 });
+    await expect(impressum).toBeVisible();
+    await expect(impressum).toHaveText('Impressum');
+    await expect(impressum).toHaveAttribute('href', 'https://mbtdi.com/impressum');
+    await expect(impressum).not.toHaveAttribute('target');
+    await expect(repository).toHaveAttribute('href',
+      'https://github.com/mbT-Solutions/corporate-design');
+    await expect(repository).toHaveAttribute('target', '_blank');
+    await expect(repository).toHaveAttribute('rel', /\bnoopener\b/);
+    await expect(repository).toHaveText('');
+    const icon = repository.locator('[aria-hidden="true"] .account-tree');
+    await expect(icon).toBeVisible();
+    expect(await icon.boundingBox()).toMatchObject({ width: 24, height: 24 });
+    const mask = await icon.evaluate(node => getComputedStyle(node).maskImage);
+    const url = mask.match(/^url\("(data:image\/svg\+xml.+)"\)$/);
+    expect(url).not.toBeNull();
+    await page.evaluate(async src => {
+      const image = new Image();
+      image.src = src;
+      await image.decode();
+    }, url![1]);
+    await impressum.press('Tab');
+    await expect(repository).toBeFocused();
+    await expect(repository).toHaveCSS('outline-style', 'solid');
+
+    const main = (await page.getByRole('main').boundingBox())!;
+    const left = (await impressum.boundingBox())!;
+    const right = (await repository.boundingBox())!;
+    expect(right).toMatchObject({ width: 44, height: 44 });
+    expect(Math.abs(left.x - main.x)).toBeLessThan(1);
+    expect(Math.abs(right.x + right.width - main.x - main.width)).toBeLessThan(1);
+    expect((await footer.boundingBox())!.y).toBeGreaterThanOrEqual(main.y + main.height);
+    const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scrollWidth).toBeLessThanOrEqual(width);
+
+    await page.addStyleTag({ content: 'main.wrap > * { display: none }' });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const short = (await footer.boundingBox())!;
+    expect(Math.abs(short.y + short.height - height)).toBeLessThanOrEqual(1);
+  });
+
   test(`theme icon and tooltip show the next theme at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     const header = page.getByRole('banner');

@@ -6,6 +6,7 @@ export { default as Card } from './Card.svelte';
 export { default as Checkbox } from './Checkbox.svelte';
 export { default as Chip } from './Chip.svelte';
 export { default as Dialog } from './Dialog.svelte';
+export { default as Footer } from './Footer.svelte';
 export { default as Navigation } from './Navigation.svelte';
 export { default as Slider } from './Slider.svelte';
 export { default as Snackbar } from './Snackbar.svelte';

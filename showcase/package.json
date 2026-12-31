@@ -10,6 +10,7 @@
     "test": "playwright test"
   },
   "dependencies": {
+    "@material-design-icons/svg": "0.14.15",
     "@mbtdi/corporate-design-svelte": "file:../svelte"
   },
   "devDependencies": {

@@ -59,9 +59,9 @@ try {
   `);
   write('index.html', '<div id="app"></div><script type="module" src="/src/main.ts"></script>');
   write('src/main.ts', `
-    import { mount, type ComponentProps } from 'svelte';
+    import { createRawSnippet, mount, type ComponentProps } from 'svelte';
     import {
-      Button, Chip, Slider, Snackbar, Switch, TextLink, ThemeToggle, Tooltip, initTheme,
+      Button, Chip, Footer, Slider, Snackbar, Switch, TextLink, ThemeToggle, Tooltip, initTheme,
     } from '@mbtdi/corporate-design-svelte';
     import App from './App.svelte';
     // @ts-expect-error Invalid variants must not type-check.
@@ -76,6 +76,9 @@ try {
     const submit: ComponentProps<typeof Chip>['type'] = 'submit';
     // @ts-expect-error Links require a destination.
     const destination: ComponentProps<typeof TextLink>['href'] = undefined;
+    const help = createRawSnippet<[]>(() => ({ render: () => '<svg></svg>' }));
+    // @ts-expect-error Icon links require an accessible label.
+    const unlabeled: ComponentProps<typeof Footer>['iconLinks'] = [{ href: '/help', icon: help }];
     // @ts-expect-error A snackbar action needs a handler as well as a label.
     const action: ComponentProps<typeof Snackbar>['action'] = { label: 'Dismiss' };
     // @ts-expect-error A tooltip describes its trigger with plain text.
@@ -89,7 +92,7 @@ try {
     <script lang="ts">
       import '@mbtdi/corporate-design-svelte/tokens.css';
       import {
-        ActionGroup, Alert, Badge, Button, Card, Checkbox, Chip, Dialog, Navigation,
+        ActionGroup, Alert, Badge, Button, Card, Checkbox, Chip, Dialog, Footer, Navigation,
         Slider, Snackbar, Switch, TextField, TextLink, ThemeToggle, Tooltip, theme,
       } from '@mbtdi/corporate-design-svelte';
       import {
@@ -151,6 +154,11 @@ try {
         {/snippet}
       </ActionGroup>
     </Dialog>
+    {#snippet help()}<svg data-icon="help"></svg>{/snippet}
+    <Footer
+      links={[{ href: '/privacy', label: 'Privacy policy' }]}
+      iconLinks={[{ href: '/help', label: 'Help center', icon: help }]}
+    />
   `);
   write('server.js', `
     import assert from 'node:assert/strict';
@@ -159,6 +167,7 @@ try {
     const { body } = render(App);
     const markers = [
       '<nav', 'Name', 'Subscribe', 'Open', 'Online', 'role="alert"', '<dialog',
+      'Privacy policy', 'aria-label="Help center"', 'data-icon="help"',
     ];
     for (const text of markers) {
       assert.ok(body.includes(text), text);

@@ -1,11 +1,20 @@
 * { box-sizing: border-box; }
 
+/* Viewport units on #app suppress scroll anchoring during rotation in Chromium. */
+html, body { height: 100%; }
+
 body {
   margin: 0;
   background: var(--md-sys-color-surface);
   color: var(--md-sys-color-on-surface);
   font: var(--body-medium);
   letter-spacing: var(--body-medium-tracking);
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
 }
 
 .wrap {
@@ -58,6 +67,14 @@ body {
 .bar nav a { flex: none; white-space: nowrap; }
 .glyph { width: 18px; height: 18px; flex: none; }
 
+.account-tree {
+  width: 24px;
+  height: 24px;
+  forced-color-adjust: preserve-parent-color;
+  background-color: currentColor;
+  mask: url('@material-design-icons/svg/filled/account_tree.svg?inline') center / contain no-repeat;
+}
+
 .opening { padding-block: clamp(40px, 6vw, 80px) clamp(28px, 3.5vw, 48px); }
 
 .opening h1 {
@@ -73,7 +90,11 @@ body {
   font-weight: normal;
 }
 
-main.wrap { padding-block-end: 32px; }
+main.wrap {
+  flex-grow: 1;
+  padding-block-end: 32px;
+}
+
 main :is(section[id], :focus):not(dialog *) {
   scroll-margin-block: var(--masthead-clearance, 8px) 8px;
 }
